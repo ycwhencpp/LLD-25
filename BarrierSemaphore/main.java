@@ -13,15 +13,15 @@ public class main {
             int taskId = i;
             executor.submit(()->{
                 try {
-                    System.out.println("starting service : " +  taskId);
+                    System.out.println("phase 1 task  : " +  taskId);
                     // Thread.sleep(1000);
-                    semaphoreBarrier.await();
+                    // semaphoreBarrier.await();
 
-                    System.out.println("awaited for some time now resuming :" + taskId);
+                    System.out.println("phase 2 task :" + taskId);
                     // Thread.sleep(1000);
-                    semaphoreBarrier.await();
+                    // semaphoreBarrier.await();
 
-                    System.out.println("executed all tasks");
+                    System.out.println("phase 3 task");
                 } catch (Exception e) {
                     // TODO: handle exception
                 }
