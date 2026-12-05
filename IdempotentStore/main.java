@@ -51,48 +51,38 @@ public class main {
     static void testConcurrentStart() throws Exception {
         System.out.println("COncurrent Start ----");
         IdempotencyStore store = new InMemoryIdempotencyStore(Duration.ofSeconds(20));
-        int threads = 100;
+        int threads = 1000;
 
         ExecutorService executor = Executors.newFixedThreadPool(threads);
-        CountDownLatch ready = new CountDownLatch(threads);
-        CountDownLatch start = new CountDownLatch(1);
         
         AtomicInteger started = new AtomicInteger();
         AtomicInteger inProgress = new AtomicInteger();
+        int s = 0;
+        int ip =0;
 
-        List<Future<?>> futures = new ArrayList<>();
+        List<Future<StartResult>> futures = new ArrayList<>();
         for(int i=0; i<threads; i++){
             futures.add(executor.submit(()->{
-                ready.countDown();
-                try {
-                    start.await();
-
-                    StartResult result =
-                        store.start("abc", "h1");
-
-                    if (result.status() == Status.STARTED) {
-                        started.incrementAndGet();
-                    }
-
-                    if (result.status() == Status.IN_PROGRESS) {
-                        inProgress.incrementAndGet();
-                    }
-
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new RuntimeException(e);
-                }
+                return store.start("abc", "h1");
 
             }));
         }
 
-        ready.await();
-        start.countDown();
-        for(Future<?> future: futures){
-            future.get();
+        for(Future<StartResult> future: futures){
+            StartResult result = future.get();
+            if(result.status() == Status.STARTED){
+                started.getAndIncrement();
+                s++;
+            }
+            if(result.status() == Status.IN_PROGRESS){
+                inProgress.getAndIncrement();
+                ip++;
+            }
         }
         System.out.println("Started " + started.get());
         System.out.println("IN PROGRESS " + inProgress.get());
+        System.out.println("Started primitve " + s);
+        System.out.println("IN PROGRESS primitve " + ip);
 
         executor.shutdown();
 
@@ -169,7 +159,7 @@ class InMemoryIdempotencyStore implements IdempotencyStore {
         store.computeIfPresent(key,(k, existing)->{
             if(existing.isExpired()){
                 return null;
-            }
+            }          
             if(existing.status() == Status.COMPLETED){
                 return existing;
             }
