@@ -44,9 +44,9 @@ public class main {
         });
         try {
             writerThread.start();
-                    readerThread.start();
-                    // Thread.sleep(200);
-        readerThread2.start();
+            readerThread.start();
+            // Thread.sleep(200);
+            readerThread2.start();
 
         } catch (Exception e) {
             // TODO: handle exception
